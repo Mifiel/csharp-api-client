@@ -41,13 +41,6 @@ namespace MifielAPI.Dao
             return MifielUtils.ConvertJsonToObject<CloseDocument>(response);
         }
 
-        public override List<Document> FindAll()
-        {
-            HttpContent httpResponse = ApiClient.Get(_documentsPath);
-            string response = httpResponse.ReadAsStringAsync().Result;
-            return MifielUtils.ConvertJsonToObject<List<Document>>(response);
-        }
-
         public void SaveFile(string id, string localPath)
         {
             SaveFile(id, localPath, SaveFileEndPointEnum.FILE);
@@ -97,7 +90,7 @@ namespace MifielAPI.Dao
                 {
                     string json = MifielUtils.ConvertObjectToJson(document);
                     HttpContent httpContent = new StringContent(json, Encoding.UTF8, "application/json");
-                    HttpContent httpResponse = ApiClient.Put(_documentsPath, httpContent);
+                    HttpContent httpResponse = ApiClient.Patch(_documentsPath + "/" + document.Id, httpContent);
                     string response = httpResponse.ReadAsStringAsync().Result;
                     return MifielUtils.ConvertJsonToObject<Document>(response);
                 }

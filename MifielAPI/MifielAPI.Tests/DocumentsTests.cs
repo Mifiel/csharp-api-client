@@ -57,17 +57,6 @@ namespace MifielApiTests
         }
 
         [Test]
-        public void Documents__FindAllDocuments__ShouldReturnAList()
-        {
-            _handler.EnqueueJson(DocumentsJson);
-            var allDocuments = _docs.FindAll();
-            Assert.IsNotNull(allDocuments);
-            Assert.AreEqual(1, allDocuments.Count);
-            Assert.AreEqual("doc-1", allDocuments[0].Id);
-            Assert.AreEqual(1, _handler.SendCount);
-        }
-
-        [Test]
         public void Documents__Close__Should_Success()
         {
             _handler.EnqueueJson("{\"success\":true}");
@@ -189,7 +178,7 @@ namespace MifielApiTests
         public void Documents__UnauthorizedResponse__ShouldThrowAnException()
         {
             _handler.EnqueueJson("{\"error\":\"unauthorized\"}", HttpStatusCode.Unauthorized);
-            Assert.Throws<MifielAPI.Exceptions.MifielException>(() => _docs.FindAll());
+            Assert.Throws<MifielAPI.Exceptions.MifielException>(() => _docs.Find("doc-1"));
             Assert.AreEqual(1, _handler.SendCount);
         }
     }

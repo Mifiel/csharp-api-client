@@ -14,7 +14,7 @@ namespace MifielAPI.Objects
         public string CertificateId { get; set; }
         [JsonProperty("tax_id")]
         public string TaxId { get; set; }
-        [JsonProperty("signature")]
+        [JsonProperty("name")]
         public string SignerName { get; set; }
         [JsonProperty("user")]
         public User User { get; set; }

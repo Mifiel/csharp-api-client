@@ -101,6 +101,11 @@ namespace MifielAPI
         {
             return SendRequest(Rest.HttpMethod.PUT, path, content);
         }
+
+        public HttpContent Patch(string path, HttpContent content)
+        {
+            return SendRequest(Rest.HttpMethod.PATCH, path, content);
+        }
         
         private HttpContent SendRequest(Rest.HttpMethod httpMethod, string path, HttpContent content)
         {
@@ -124,6 +129,10 @@ namespace MifielAPI
                             break;
                         case Rest.HttpMethod.PUT:
                             requestMessage = new HttpRequestMessage(System.Net.Http.HttpMethod.Put, requestUri);
+                            requestMessage.Content = content;
+                            break;
+                        case Rest.HttpMethod.PATCH:
+                            requestMessage = new HttpRequestMessage(new System.Net.Http.HttpMethod("PATCH"), requestUri);
                             requestMessage.Content = content;
                             break;
                         case Rest.HttpMethod.DELETE:
