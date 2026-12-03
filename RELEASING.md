@@ -51,7 +51,7 @@ Pip, Mifiel's release-preparer bot, opens the release PR. This repo has no relea
 git tag -s vX.Y.Z -m "MifielAPIClient X.Y.Z" && git push origin vX.Y.Z
 ```
 
-Tag signing is enforced by the organization tag ruleset. The publish workflow does not check the tag signature.
+The org tag ruleset restricts who can create, move, or delete `v*` tags. It does not verify tag signatures, and the publish workflow does not check them. Signing release tags with `git tag -s` is a process step.
 
 3. Approve the `release` environment deployment.
 4. Confirm the version on NuGet.
