@@ -28,7 +28,7 @@ namespace MifielAPI.Dao
             return MifielUtils.ConvertJsonToObject<Webhook>(response);
         }
 
-        public override List<Webhook> FindAll()
+        public List<Webhook> FindAll()
         {
             HttpContent httpResponse = ApiClient.Get(_webhooksPath);
             string response = httpResponse.ReadAsStringAsync().Result;
