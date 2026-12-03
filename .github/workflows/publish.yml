@@ -58,19 +58,32 @@ jobs:
         run: dotnet pack MifielAPI/MifielAPI/MifielAPI.csproj -c Release -o pack
 
       - name: Collect packages
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           shopt -s nullglob
+          version="${GITHUB_REF_NAME#v}"
+          expected_nupkg="pack/MifielAPIClient.${version}.nupkg"
+          expected_snupkg="pack/MifielAPIClient.${version}.snupkg"
           packages=(pack/*.nupkg)
           symbols=(pack/*.snupkg)
-          if [ "${#packages[@]}" -ne 1 ]; then
-            echo "expected one nupkg, found ${#packages[@]}" >&2
+          if [ "${#packages[@]}" -ne 1 ] || [ "${packages[0]}" != "$expected_nupkg" ]; then
+            echo "expected exactly ${expected_nupkg}, found ${#packages[@]}" >&2
+            exit 1
+          fi
+          if [ "${#symbols[@]}" -eq 1 ] && [ "${symbols[0]}" != "$expected_snupkg" ]; then
+            echo "expected exactly ${expected_snupkg}, found ${symbols[0]}" >&2
+            exit 1
+          fi
+          if [ "${#symbols[@]}" -gt 1 ]; then
+            echo "expected exactly ${expected_snupkg} or no symbol package, found ${#symbols[@]}" >&2
             exit 1
           fi
           mkdir -p dist
-          cp "${packages[@]}" dist/
-          if [ "${#symbols[@]}" -gt 0 ]; then
-            cp "${symbols[@]}" dist/
+          cp "$expected_nupkg" dist/
+          if [ -f "$expected_snupkg" ]; then
+            cp "$expected_snupkg" dist/
           fi
 
       - name: Upload package
