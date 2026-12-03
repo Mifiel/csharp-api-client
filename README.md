@@ -190,35 +190,4 @@ Certificate methods:
 
 ## Releasing
 
-This SDK ships as the NuGet package **MifielAPIClient** ([nuget.org/packages/MifielAPIClient](https://www.nuget.org/packages/MifielAPIClient)). It targets `net8.0` and is built with the .NET SDK (`dotnet pack` / `dotnet nuget push`).
-
-1. **Bump the version** in `MifielAPI/MifielAPI/MifielAPI.csproj` (`<Version>`) and add a heading in `CHANGELOG.md`. The `User-Agent` package version is read from that assembly attribute; do not hard-code it elsewhere.
-2. **Pack:**
-
-   ```shell
-   dotnet pack MifielAPI/MifielAPI/MifielAPI.csproj -c Release -o artifacts
-   ```
-
-   The artifact is `artifacts/MifielAPIClient.<version>.nupkg`.
-3. **Publish to nuget.org** with an API key from [nuget.org/account/apikeys](https://www.nuget.org/account/apikeys). Versions cannot be overwritten once pushed.
-
-   ```shell
-   dotnet nuget push artifacts/MifielAPIClient.<version>.nupkg \
-     --source https://api.nuget.org/v3/index.json \
-     --api-key "$NUGET_API_KEY"
-   ```
-4. **Tag the git commit** and create a GitHub release:
-
-   ```shell
-   git tag v<version>
-   git push origin v<version>
-   gh release create v<version> --title "v<version>" --notes-file CHANGELOG.md
-   ```
-
-The listing usually appears on nuget.org within a few minutes. Confirm at `https://www.nuget.org/packages/MifielAPIClient/<version>`.
-
-Smoke tests (optional) use the same SDK:
-
-```shell
-dotnet test MifielAPI/MifielAPI.sln --filter Category=Smoke
-```
+See [RELEASING.md](https://github.com/Mifiel/csharp-api-client/blob/master/RELEASING.md).

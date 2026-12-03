@@ -1,0 +1,144 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check version matches tag
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "tag must match vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
+            exit 1
+          }
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(sed -n 's/^[[:space:]]*<Version>\([^<]*\)<\/Version>[[:space:]]*$/\1/p' MifielAPI/MifielAPI/MifielAPI.csproj)"
+          if [ -z "$version" ] || [ "$tag" != "$version" ]; then
+            echo "version mismatch: tag=${tag} version=${version}" >&2
+            exit 1
+          fi
+
+      - name: Check tagged commit is on master
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin master
+          if ! git merge-base --is-ancestor HEAD origin/master; then
+            echo "tagged commit $(git rev-parse --short HEAD) is not an ancestor of origin/master" >&2
+            exit 1
+          fi
+
+      - name: Restore
+        run: dotnet restore MifielAPI/MifielAPI.sln
+
+      - name: Build
+        run: dotnet build MifielAPI/MifielAPI.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test MifielAPI/MifielAPI.sln --configuration Release --no-build --verbosity normal
+
+      - name: Pack
+        run: dotnet pack MifielAPI/MifielAPI/MifielAPI.csproj -c Release -o pack
+
+      - name: Collect packages
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          version="${GITHUB_REF_NAME#v}"
+          expected_nupkg="pack/MifielAPIClient.${version}.nupkg"
+          expected_snupkg="pack/MifielAPIClient.${version}.snupkg"
+          packages=(pack/*.nupkg)
+          symbols=(pack/*.snupkg)
+          if [ "${#packages[@]}" -ne 1 ] || [ "${packages[0]}" != "$expected_nupkg" ]; then
+            echo "expected exactly ${expected_nupkg}, found ${#packages[@]}" >&2
+            exit 1
+          fi
+          if [ "${#symbols[@]}" -eq 1 ] && [ "${symbols[0]}" != "$expected_snupkg" ]; then
+            echo "expected exactly ${expected_snupkg}, found ${symbols[0]}" >&2
+            exit 1
+          fi
+          if [ "${#symbols[@]}" -gt 1 ]; then
+            echo "expected exactly ${expected_snupkg} or no symbol package, found ${#symbols[@]}" >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$expected_nupkg" dist/
+          if [ -f "$expected_snupkg" ]; then
+            cp "$expected_snupkg" dist/
+          fi
+
+      - name: Upload package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+    steps:
+      - name: Download package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget
+          path: artifacts
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          packages=(artifacts/*.nupkg)
+          symbols=(artifacts/*.snupkg)
+          if [ "${#packages[@]}" -ne 1 ]; then
+            echo "expected one nupkg, found ${#packages[@]}" >&2
+            exit 1
+          fi
+          dotnet nuget push "${packages[0]}" \
+            --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+          for symbol in "${symbols[@]}"; do
+            dotnet nuget push "$symbol" \
+              --api-key "$NUGET_API_KEY" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done
