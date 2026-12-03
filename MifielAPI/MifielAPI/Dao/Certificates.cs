@@ -26,7 +26,7 @@ namespace MifielAPI.Dao
             return MifielUtils.ConvertJsonToObject<Certificate>(response);
         }
 
-        public override List<Certificate> FindAll()
+        public List<Certificate> FindAll()
         {
             HttpContent httpResponse = ApiClient.Get(_certificatesPath);
             string response = httpResponse.ReadAsStringAsync().Result;
@@ -46,7 +46,7 @@ namespace MifielAPI.Dao
             {
                 string json = MifielUtils.ConvertObjectToJson(certificate);
                 HttpContent httpContent = new StringContent(json, Encoding.UTF8, "application/json");
-                HttpContent httpResponse = ApiClient.Put(_certificatesPath, httpContent);
+                HttpContent httpResponse = ApiClient.Put(_certificatesPath + "/" + certificate.Id, httpContent);
                 string response = httpResponse.ReadAsStringAsync().Result;
                 return MifielUtils.ConvertJsonToObject<Certificate>(response);
             }            

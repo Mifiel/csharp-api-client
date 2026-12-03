@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-namespace MifielAPI.Dao
+﻿namespace MifielAPI.Dao
 {
     public abstract class BaseObjectDAO<T>
     {
@@ -12,7 +10,6 @@ namespace MifielAPI.Dao
         }
 
         public abstract T Find(string id);
-        public abstract List<T> FindAll();
         public abstract T Save(T objectToSave);
         public abstract void Delete(string id); 
     }
