@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "nuget"
-    directory: "/"
+    directory: "/MifielAPI"
     schedule:
       interval: "weekly"
     commit-message:
