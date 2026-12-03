@@ -51,6 +51,8 @@ Pip, Mifiel's release-preparer bot, opens the release PR. This repo has no relea
 git tag -s vX.Y.Z -m "MifielAPIClient X.Y.Z" && git push origin vX.Y.Z
 ```
 
+Tag signing is enforced by the organization tag ruleset. The publish workflow does not check the tag signature.
+
 3. Approve the `release` environment deployment.
 4. Confirm the version on NuGet.
 
