@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/Mifiel/csharp-api-client/compare/v1.0.0...v1.1.0) (2026-12-04)
+
+
+### Features
+
+* add Webhooks API + slim README to docs.mifiel.com ([#18](https://github.com/Mifiel/csharp-api-client/issues/18)) ([75a1714](https://github.com/Mifiel/csharp-api-client/commit/75a1714a1685d04d22093967819a444206bebb27))
+
+
+### Bug Fixes
+
+* document PATCH, certificate id, signer name ([#19](https://github.com/Mifiel/csharp-api-client/issues/19)) ([6cb9614](https://github.com/Mifiel/csharp-api-client/commit/6cb9614b4396fdb1896dcf0203dd720688a287d0))
+
 ## v1.0.0 - 2026-08-21
 
 ### Breaking changes
