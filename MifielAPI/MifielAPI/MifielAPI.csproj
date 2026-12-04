@@ -7,7 +7,7 @@
     <Nullable>disable</Nullable>
     <LangVersion>latest</LangVersion>
     <PackageId>MifielAPIClient</PackageId>
-    <Version>1.0.0</Version> <!-- x-release-please-version -->
+    <Version>1.1.0</Version> <!-- x-release-please-version -->
     <Authors>Genaro Madrid, Juan Antonio Zavala Aguilar</Authors>
     <Company>mifiel.com</Company>
     <Description>Mifiel provide a simple and robust RESTful API enabling any service or company operating in Mexico to integrate electronic signatures (using the FIEL) into their workflow.
