@@ -27,7 +27,7 @@ Through Mifiel’s API, you can easily manage documents and certificates within 
     <InternalsVisibleTo Include="MifielAPITests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
