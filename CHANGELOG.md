@@ -11,7 +11,6 @@
 ### Bug Fixes
 
 * document PATCH, certificate id, signer name ([#19](https://github.com/Mifiel/csharp-api-client/issues/19)) ([6cb9614](https://github.com/Mifiel/csharp-api-client/commit/6cb9614b4396fdb1896dcf0203dd720688a287d0))
-* patch document updates and certificate ids ([6cb9614](https://github.com/Mifiel/csharp-api-client/commit/6cb9614b4396fdb1896dcf0203dd720688a287d0))
 
 ## v1.0.0 - 2026-08-21
 
