@@ -33,7 +33,7 @@ jobs:
             exit 1
           }
           tag="${GITHUB_REF_NAME#v}"
-          version="$(sed -n 's/^[[:space:]]*<Version>\([^<]*\)<\/Version>[[:space:]]*$/\1/p' MifielAPI/MifielAPI/MifielAPI.csproj)"
+          version="$(sed -n 's/^[[:space:]]*<Version>\([^<]*\)<\/Version>.*$/\1/p' MifielAPI/MifielAPI/MifielAPI.csproj)"
           if [ -z "$version" ] || [ "$tag" != "$version" ]; then
             echo "version mismatch: tag=${tag} version=${version}" >&2
             exit 1
