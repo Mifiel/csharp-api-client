@@ -36,14 +36,14 @@ namespace MifielApiTests
         public void Documents__WrongUrl__ShouldThrowAnException()
         {
             Assert.Throws<MifielAPI.Exceptions.MifielException>(() => _apiClient.Url = "www.google.com");
-            Assert.AreEqual(0, _handler.SendCount);
+            Assert.That(_handler.SendCount, Is.EqualTo(0));
         }
 
         [Test]
         public void Documents__CorrectUrl__ShouldNotThrowAnException()
         {
             _apiClient.Url = "https://app-sandbox.mifiel.com";
-            Assert.AreEqual(0, _handler.SendCount);
+            Assert.That(_handler.SendCount, Is.EqualTo(0));
         }
 
         [Test]
@@ -52,8 +52,8 @@ namespace MifielApiTests
             var pathOriginalXml = Path.Combine(_currentDirectory, "file_hash.xml");
             var pathNewXml = Path.Combine(_currentDirectory, "file_with_hash_and_document.xml");
             MifielAPI.Utils.MifielUtils.AppendPDFBase64InOriginalXml(_pdfFilePath, pathOriginalXml, pathNewXml);
-            Assert.True(File.Exists(pathNewXml));
-            Assert.AreEqual(0, _handler.SendCount);
+            Assert.That(File.Exists(pathNewXml), Is.True);
+            Assert.That(_handler.SendCount, Is.EqualTo(0));
         }
 
         [Test]
@@ -61,8 +61,8 @@ namespace MifielApiTests
         {
             _handler.EnqueueJson("{\"success\":true}");
             var closeDocument = _docs.Close("doc-1");
-            Assert.IsTrue(closeDocument.Success);
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(closeDocument.Success, Is.True);
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -96,9 +96,9 @@ namespace MifielApiTests
             };
 
             document = _docs.Save(document);
-            Assert.IsNotNull(document);
-            Assert.AreEqual("doc-1", document.Id);
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document.Id, Is.EqualTo("doc-1"));
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -121,9 +121,9 @@ namespace MifielApiTests
             };
 
             document = _docs.Save(document);
-            Assert.IsNotNull(document);
-            Assert.AreEqual("doc-1", document.Id);
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(document, Is.Not.Null);
+            Assert.That(document.Id, Is.EqualTo("doc-1"));
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -132,7 +132,7 @@ namespace MifielApiTests
             var document = new Document() { CallbackUrl = "http://www.google.com" };
 
             Assert.Throws<MifielAPI.Exceptions.MifielException>(() => _docs.Save(document));
-            Assert.AreEqual(0, _handler.SendCount);
+            Assert.That(_handler.SendCount, Is.EqualTo(0));
         }
 
         [Test]
@@ -140,9 +140,9 @@ namespace MifielApiTests
         {
             _handler.EnqueueJson(DocumentJson);
             Document doc1 = _docs.Find("doc-1");
-            Assert.IsNotNull(doc1);
-            Assert.AreEqual("doc-1", doc1.Id);
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(doc1, Is.Not.Null);
+            Assert.That(doc1.Id, Is.EqualTo("doc-1"));
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -150,7 +150,7 @@ namespace MifielApiTests
         {
             _handler.EnqueueJson("{}");
             _docs.Delete("doc-1");
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -159,9 +159,9 @@ namespace MifielApiTests
             _handler.EnqueueJson("{\"status\":\"ok\",\"message\":\"sent\"}");
             SignatureResponse signatureResponse = _docs.RequestSignature("doc-1",
                                 "enrique@test.com", "enrique2@test.com");
-            Assert.IsNotNull(signatureResponse);
-            Assert.AreEqual("ok", signatureResponse.Status);
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(signatureResponse, Is.Not.Null);
+            Assert.That(signatureResponse.Status, Is.EqualTo("ok"));
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -170,8 +170,8 @@ namespace MifielApiTests
             _handler.EnqueueBytes(File.ReadAllBytes(_pdfFilePath));
             var savePath = Path.Combine(_currentDirectory, "pdf_save_test.pdf");
             _docs.SaveFile("doc-1", savePath);
-            Assert.True(File.Exists(savePath));
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(File.Exists(savePath), Is.True);
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace MifielApiTests
         {
             _handler.EnqueueJson("{\"error\":\"unauthorized\"}", HttpStatusCode.Unauthorized);
             Assert.Throws<MifielAPI.Exceptions.MifielException>(() => _docs.Find("doc-1"));
-            Assert.AreEqual(1, _handler.SendCount);
+            Assert.That(_handler.SendCount, Is.EqualTo(1));
         }
     }
 }
